@@ -91,9 +91,14 @@ int main(int argc, char **argv) {
 	}
 
 
-	rc = libusb_control_transfer(devh, 0x21, 0x22, ACM_CTRL_DTR | ACM_CTRL_RTS, 0, NULL, 0, 0); 
+	rc = libusb_control_transfer(devh, 0x21, 0x22, ACM_CTRL_DTR | ACM_CTRL_RTS, 0, NULL, 0, 0);
 
-	unsigned char encoding[] =  {0x80, 0x25, 0x00, 0x00, 0x00, 0x00}; 
+	if(rc < 0) {
+		fprintf(stderr, "Error during control transfer 1: %s\n", 
+				libusb_error_name(rc)); 
+	}
+
+	unsigned char encoding[] =  {0x80, 0x25, 0x00, 0x00, 0x00, 0x00, 0x08}; 
 	rc = libusb_control_transfer(devh, 0x21, 0x20, 0, 0, encoding, 
 			sizeof(encoding), 0); 
 
@@ -107,7 +112,7 @@ int main(int argc, char **argv) {
 
 	while(1) {
 		write_char('G');
-		len = read_chars(buf, 0); 
+		len = read_chars(buf, 64); 
 		buf[len] = 0;
 		fprintf(stdout, "Received: \"%s\"\n", buf); 
 		sleep(1); 
